@@ -126,8 +126,12 @@ pub async fn scan(sys: &Path) -> Vec<OpticalDrive> {
                 });
             }
         }
-        let vendor = read_trimmed(dir.join("device/vendor")).await.unwrap_or_default();
-        let model = read_trimmed(dir.join("device/model")).await.unwrap_or_default();
+        let vendor = read_trimmed(dir.join("device/vendor"))
+            .await
+            .unwrap_or_default();
+        let model = read_trimmed(dir.join("device/model"))
+            .await
+            .unwrap_or_default();
         let device = tokio::fs::canonicalize(dir.join("device"))
             .await
             .unwrap_or_else(|_| dir.join("device"));
@@ -201,7 +205,11 @@ mod tests {
         write(root, "class/block/sr0/device/type", "5\n");
         write(root, "class/block/sr0/device/vendor", "HL-DT-ST\n");
         write(root, "class/block/sr0/device/model", "BD-RE\n");
-        write(root, "class/block/sr0/device/vpd_pg80", "\0\u{80}\0\u{4}AB12");
+        write(
+            root,
+            "class/block/sr0/device/vpd_pg80",
+            "\0\u{80}\0\u{4}AB12",
+        );
 
         let drives = scan(root).await;
         assert_eq!(drives[0].name, "HL-DT-ST BD-RE");
@@ -271,7 +279,10 @@ mod tests {
         write(root, "class/block/sr0/dev", "11:0\n");
         write(root, "class/block/sr0/device/type", "5\n");
 
-        assert_eq!(nodes(root).await, BTreeSet::from([node("/dev/sr0", 'b', 11, 0)]));
+        assert_eq!(
+            nodes(root).await,
+            BTreeSet::from([node("/dev/sr0", 'b', 11, 0)])
+        );
     }
 
     #[test]
@@ -282,9 +293,18 @@ mod tests {
         let applied = BTreeSet::from([sr0.clone(), sg0.clone()]);
 
         assert_eq!(plan(&applied, &applied), (vec![], vec![]));
-        assert_eq!(plan(&BTreeSet::new(), &applied), (vec![], vec![sg0.clone(), sr0.clone()]));
-        assert_eq!(plan(&applied, &BTreeSet::new()), (vec![sg0.clone(), sr0.clone()], vec![]));
-        assert_eq!(plan(&applied, &BTreeSet::from([sg0, sr1.clone()])), (vec![sr0], vec![sr1]));
+        assert_eq!(
+            plan(&BTreeSet::new(), &applied),
+            (vec![], vec![sg0.clone(), sr0.clone()])
+        );
+        assert_eq!(
+            plan(&applied, &BTreeSet::new()),
+            (vec![sg0.clone(), sr0.clone()], vec![])
+        );
+        assert_eq!(
+            plan(&applied, &BTreeSet::from([sg0, sr1.clone()])),
+            (vec![sr0], vec![sr1])
+        );
     }
 
     #[test]
@@ -293,7 +313,10 @@ mod tests {
         let new = node("/dev/sg0", 'c', 21, 5);
 
         assert_eq!(
-            plan(&BTreeSet::from([old.clone()]), &BTreeSet::from([new.clone()])),
+            plan(
+                &BTreeSet::from([old.clone()]),
+                &BTreeSet::from([new.clone()])
+            ),
             (vec![old], vec![new])
         );
     }

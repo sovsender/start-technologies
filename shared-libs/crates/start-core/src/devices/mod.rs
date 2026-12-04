@@ -71,10 +71,7 @@ fn reconcile(
     devices
 }
 
-fn next_devices(
-    db: &DatabaseModel,
-    drives: &[optical::OpticalDrive],
-) -> Result<Devices, Error> {
+fn next_devices(db: &DatabaseModel, drives: &[optical::OpticalDrive]) -> Result<Devices, Error> {
     let installed = db
         .as_public()
         .as_package_data()
@@ -131,10 +128,7 @@ pub(crate) async fn granted_nodes(
 }
 
 pub(crate) fn access_denied() -> Error {
-    Error::new(
-        eyre!(t!("devices.access-denied")),
-        ErrorKind::Authorization,
-    )
+    Error::new(eyre!(t!("devices.access-denied")), ErrorKind::Authorization)
 }
 
 pub fn handler<C: Context>() -> ParentHandler<C> {
