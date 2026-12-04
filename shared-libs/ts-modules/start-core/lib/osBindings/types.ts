@@ -108,14 +108,30 @@ export type CreatedToken = z.output<typeof schemas.CreatedToken>
 export type CreatedTokenInput = z.input<typeof schemas.CreatedToken>
 export type DataUrl = z.output<typeof schemas.DataUrl>
 export type DataUrlInput = z.input<typeof schemas.DataUrl>
+
+/**
+ * How a device is attached to the server.
+ */
+export type DeviceConnection = z.output<typeof schemas.DeviceConnection>
+
+/**
+ * How a device is attached to the server.
+ */
+export type DeviceConnectionInput = z.input<typeof schemas.DeviceConnection>
 export type DeviceFilter = z.output<typeof schemas.DeviceFilter>
 export type DeviceFilterInput = z.input<typeof schemas.DeviceFilter>
-export type DeviceConnection = z.output<typeof schemas.DeviceConnection>
-export type DeviceConnectionInput = z.input<typeof schemas.DeviceConnection>
-export type DiscFormat = z.output<typeof schemas.DiscFormat>
-export type DiscFormatInput = z.input<typeof schemas.DiscFormat>
 export type DeviceKind = z.output<typeof schemas.DeviceKind>
 export type DeviceKindInput = z.input<typeof schemas.DeviceKind>
+
+/**
+ * The newest kind of disc an optical drive reads.
+ */
+export type DiscFormat = z.output<typeof schemas.DiscFormat>
+
+/**
+ * The newest kind of disc an optical drive reads.
+ */
+export type DiscFormatInput = z.input<typeof schemas.DiscFormat>
 export type DnsSource = z.output<typeof schemas.DnsSource>
 export type DnsSourceInput = z.input<typeof schemas.DnsSource>
 export type Duration = z.output<typeof schemas.Duration>

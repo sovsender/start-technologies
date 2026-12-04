@@ -250,7 +250,11 @@ mod tests {
     }
 
     async fn nodes(sys: &Path) -> BTreeSet<OpticalNode> {
-        scan(sys, &sys.join("udev")).await.into_iter().flat_map(|d| d.nodes).collect()
+        scan(sys, &sys.join("udev"))
+            .await
+            .into_iter()
+            .flat_map(|d| d.nodes)
+            .collect()
     }
 
     #[tokio::test]
@@ -364,7 +368,11 @@ mod tests {
     #[tokio::test]
     async fn a_missing_sysfs_yields_no_drives() {
         let sys = tempfile::tempdir().unwrap();
-        assert!(scan(&sys.path().join("absent"), sys.path()).await.is_empty());
+        assert!(
+            scan(&sys.path().join("absent"), sys.path())
+                .await
+                .is_empty()
+        );
     }
 
     #[tokio::test]

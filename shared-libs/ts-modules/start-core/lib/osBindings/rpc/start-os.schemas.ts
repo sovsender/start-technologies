@@ -332,23 +332,28 @@ export const DbCursor: z.ZodObject<{ epoch: z.ZodString; id: z.ZodInt }> =
   /* @__PURE__ */ object({ epoch: z.string(), id: z.int() }).meta({
     id: 'DbCursor',
   })
-export const DeviceConnection: z.ZodEnum<{
-  usb: 'usb'
-  builtin: 'builtin'
-}> = /* @__PURE__ */ z.enum(['usb', 'builtin']).meta({
-  id: 'DeviceConnection',
-})
-export const DiscFormat: z.ZodEnum<{
-  cd: 'cd'
-  dvd: 'dvd'
-  bluray: 'bluray'
-}> = /* @__PURE__ */ z.enum(['cd', 'dvd', 'bluray']).meta({
-  id: 'DiscFormat',
-})
+
+/**
+ * How a device is attached to the server.
+ */
+export const DeviceConnection: z.ZodEnum<{ usb: 'usb'; builtin: 'builtin' }> =
+  /* @__PURE__ */ z.enum(['usb', 'builtin']).meta({
+    id: 'DeviceConnection',
+    description: 'How a device is attached to the server.',
+  })
 export const DeviceKind: z.ZodEnum<{ optical: 'optical' }> = /* @__PURE__ */ z
   .enum(['optical'])
   .meta({
     id: 'DeviceKind',
+  })
+
+/**
+ * The newest kind of disc an optical drive reads.
+ */
+export const DiscFormat: z.ZodEnum<{ cd: 'cd'; dvd: 'dvd'; bluray: 'bluray' }> =
+  /* @__PURE__ */ z.enum(['cd', 'dvd', 'bluray']).meta({
+    id: 'DiscFormat',
+    description: 'The newest kind of disc an optical drive reads.',
   })
 export const DnsSource: z.ZodEnum<{
   gateway: 'gateway'
@@ -2104,8 +2109,8 @@ export const Device: z.ZodObject<{
   name: z.string(),
   connected: z.boolean(),
   grants: z.array(PackageId),
-  connection: DeviceConnection.nullable().default(null),
-  format: DiscFormat.nullable().default(null),
+  connection: DeviceConnection.nullable().default(() => null),
+  format: DiscFormat.nullable().default(() => null),
 }).meta({
   id: 'Device',
 })
