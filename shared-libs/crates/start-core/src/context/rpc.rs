@@ -302,6 +302,12 @@ impl RpcContext {
             TypedPatchDb::<Database>::load(config.db().await?).await?
         };
         db.mutate(|db| {
+            // A database already on this version predates the catalog, and reading a missing
+            // field panics.
+            let public = patch_db::ModelExt::as_value_mut(db.as_public_mut());
+            if public.get("devices").is_none() {
+                public["devices"] = imbl_value::json!({});
+            }
             db.as_public_mut().as_disks_mut().ser(&Vec::new())?;
             for (_, volume) in db
                 .as_public_mut()

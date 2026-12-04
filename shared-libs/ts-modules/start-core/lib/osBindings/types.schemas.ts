@@ -391,6 +391,11 @@ export const DeviceFilter: z.ZodObject<{
 }).meta({
   id: 'DeviceFilter',
 })
+export const DeviceKind: z.ZodEnum<{ optical: 'optical' }> = /* @__PURE__ */ z
+  .enum(['optical'])
+  .meta({
+    id: 'DeviceKind',
+  })
 export const DnsSource: z.ZodEnum<{
   gateway: 'gateway'
   static: 'static'
@@ -2897,6 +2902,19 @@ export const DestroySubcontainerFsParams: z.ZodObject<{ guid: typeof Guid }> =
   /* @__PURE__ */ object({ guid: Guid }).meta({
     id: 'DestroySubcontainerFsParams',
   })
+export const Device: z.ZodObject<{
+  kind: typeof DeviceKind
+  name: z.ZodString
+  connected: z.ZodBoolean
+  grants: z.ZodArray<typeof PackageId>
+}> = /* @__PURE__ */ object({
+  kind: DeviceKind,
+  name: z.string(),
+  connected: z.boolean(),
+  grants: z.array(PackageId),
+}).meta({
+  id: 'Device',
+})
 
 /**
  * Per-gateway DNS intent and effective upstreams. `static_servers` is the persisted
@@ -3246,6 +3264,19 @@ export const GetSystemSmtpParams: z.ZodObject<{
   callback: CallbackId.nullable().default(() => null),
 }).meta({
   id: 'GetSystemSmtpParams',
+})
+export const GrantedDevice: z.ZodObject<{
+  id: z.ZodString
+  kind: typeof DeviceKind
+  name: z.ZodString
+  connected: z.ZodBoolean
+}> = /* @__PURE__ */ object({
+  id: z.string(),
+  kind: DeviceKind,
+  name: z.string(),
+  connected: z.boolean(),
+}).meta({
+  id: 'GrantedDevice',
 })
 export const GrantedSharedVolume: z.ZodObject<{
   id: typeof SharedVolumeId
@@ -5685,6 +5716,10 @@ export const PackageMetadata: z.ZodObject<{
    * Grants /dev/kvm when present. The opening process must run as container root.
    */
   hardwareVirtualization: z.ZodDefault<z.ZodBoolean>
+  /**
+   * Kinds of device the user may grant to the service. Declaring one grants nothing.
+   */
+  devices: z.ZodDefault<z.ZodArray<typeof DeviceKind>>
   plugins: z.ZodDefault<z.ZodArray<typeof PluginId>>
   satisfies: z.ZodDefault<z.ZodArray<typeof Version>>
 }> = /* @__PURE__ */ object({
@@ -5744,6 +5779,16 @@ export const PackageMetadata: z.ZodObject<{
     .meta({
       description:
         'Grants /dev/kvm when present. The opening process must run as container root.',
+    }),
+  /**
+   * Kinds of device the user may grant to the service. Declaring one grants nothing.
+   */
+  devices: z
+    .array(DeviceKind)
+    .default(() => [])
+    .meta({
+      description:
+        'Kinds of device the user may grant to the service. Declaring one grants nothing.',
     }),
   plugins: z.array(PluginId).default(() => []),
   satisfies: z.array(Version).default(() => []),
@@ -7689,6 +7734,7 @@ export const Public: z.ZodObject<{
   registryCache: z.ZodDefault<z.ZodRecord<z.ZodString, typeof RegistryCache>>
   osUpdateCache: z.ZodDefault<z.ZodNullable<typeof OsUpdateCache>>
   disks: z.ZodDefault<z.ZodArray<typeof DiskInfo>>
+  devices: z.ZodDefault<z.ZodRecord<z.ZodString, typeof Device>>
   sharedVolumes: z.ZodDefault<z.ZodRecord<z.ZodString, typeof SharedVolume>>
   backupTargets: z.ZodDefault<z.ZodRecord<z.ZodString, typeof BackupTarget>>
   /**
@@ -7713,6 +7759,7 @@ export const Public: z.ZodObject<{
   registryCache: z.record(z.string(), RegistryCache).default(() => ({})),
   osUpdateCache: OsUpdateCache.nullable().default(() => null),
   disks: z.array(DiskInfo).default(() => []),
+  devices: z.record(z.string(), Device).default(() => ({})),
   sharedVolumes: z.record(z.string(), SharedVolume).default(() => ({})),
   backupTargets: z.record(z.string(), BackupTarget).default(() => ({})),
   /**

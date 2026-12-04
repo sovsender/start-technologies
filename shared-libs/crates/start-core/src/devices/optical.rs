@@ -282,8 +282,8 @@ mod tests {
         let applied = BTreeSet::from([sr0.clone(), sg0.clone()]);
 
         assert_eq!(plan(&applied, &applied), (vec![], vec![]));
-        assert_eq!(plan(&BTreeSet::new(), &applied), (vec![], vec![sr0.clone(), sg0.clone()]));
-        assert_eq!(plan(&applied, &BTreeSet::new()), (vec![sr0.clone(), sg0.clone()], vec![]));
+        assert_eq!(plan(&BTreeSet::new(), &applied), (vec![], vec![sg0.clone(), sr0.clone()]));
+        assert_eq!(plan(&applied, &BTreeSet::new()), (vec![sg0.clone(), sr0.clone()], vec![]));
         assert_eq!(plan(&applied, &BTreeSet::from([sg0, sr1.clone()])), (vec![sr0], vec![sr1]));
     }
 

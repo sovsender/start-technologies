@@ -110,6 +110,8 @@ export type DataUrl = z.output<typeof schemas.DataUrl>
 export type DataUrlInput = z.input<typeof schemas.DataUrl>
 export type DeviceFilter = z.output<typeof schemas.DeviceFilter>
 export type DeviceFilterInput = z.input<typeof schemas.DeviceFilter>
+export type DeviceKind = z.output<typeof schemas.DeviceKind>
+export type DeviceKindInput = z.input<typeof schemas.DeviceKind>
 export type DnsSource = z.output<typeof schemas.DnsSource>
 export type DnsSourceInput = z.input<typeof schemas.DnsSource>
 export type Duration = z.output<typeof schemas.Duration>
@@ -798,6 +800,8 @@ export type DestroySubcontainerFsParams = z.output<
 export type DestroySubcontainerFsParamsInput = z.input<
   typeof schemas.DestroySubcontainerFsParams
 >
+export type Device = z.output<typeof schemas.Device>
+export type DeviceInput = z.input<typeof schemas.Device>
 
 /**
  * Per-gateway DNS intent and effective upstreams. `static_servers` is the persisted
@@ -930,6 +934,8 @@ export type GetSystemSmtpParams = z.output<typeof schemas.GetSystemSmtpParams>
 export type GetSystemSmtpParamsInput = z.input<
   typeof schemas.GetSystemSmtpParams
 >
+export type GrantedDevice = z.output<typeof schemas.GrantedDevice>
+export type GrantedDeviceInput = z.input<typeof schemas.GrantedDevice>
 export type GrantedSharedVolume = z.output<typeof schemas.GrantedSharedVolume>
 export type GrantedSharedVolumeInput = z.input<
   typeof schemas.GrantedSharedVolume

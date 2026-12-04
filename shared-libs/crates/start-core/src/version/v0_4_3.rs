@@ -56,6 +56,11 @@ impl VersionT for Version {
             }
         });
         suffix_duplicate_shared_volume_names(db);
+        if let Some(public) = db.get_mut("public") {
+            if public.get("devices").is_none() {
+                public["devices"] = imbl_value::json!({});
+            }
+        }
         Ok(Value::Null)
     }
     async fn post_up(self, _ctx: &RpcContext, _input: Value) -> Result<(), Error> {

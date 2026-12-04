@@ -332,6 +332,11 @@ export const DbCursor: z.ZodObject<{ epoch: z.ZodString; id: z.ZodInt }> =
   /* @__PURE__ */ object({ epoch: z.string(), id: z.int() }).meta({
     id: 'DbCursor',
   })
+export const DeviceKind: z.ZodEnum<{ optical: 'optical' }> = /* @__PURE__ */ z
+  .enum(['optical'])
+  .meta({
+    id: 'DeviceKind',
+  })
 export const DnsSource: z.ZodEnum<{
   gateway: 'gateway'
   static: 'static'
@@ -2074,6 +2079,19 @@ export const DeleteLegacyParams: z.ZodObject<{
 }> = /* @__PURE__ */ object({ targetId: BackupTargetId }).meta({
   id: 'DeleteLegacyParams',
 })
+export const Device: z.ZodObject<{
+  kind: typeof DeviceKind
+  name: z.ZodString
+  connected: z.ZodBoolean
+  grants: z.ZodArray<typeof PackageId>
+}> = /* @__PURE__ */ object({
+  kind: DeviceKind,
+  name: z.string(),
+  connected: z.boolean(),
+  grants: z.array(PackageId),
+}).meta({
+  id: 'Device',
+})
 
 /**
  * Per-gateway DNS intent and effective upstreams. `static_servers` is the persisted
@@ -3194,6 +3212,17 @@ export const SetDefaultOutboundParams: z.ZodObject<{
   dns: OutboundDnsUpdate.nullable().default(() => null),
 }).meta({
   id: 'SetDefaultOutboundParams',
+})
+export const SetDeviceGrantParams: z.ZodObject<{
+  id: z.ZodString
+  packageId: typeof PackageId
+  granted: z.ZodBoolean
+}> = /* @__PURE__ */ object({
+  id: z.string(),
+  packageId: PackageId,
+  granted: z.boolean(),
+}).meta({
+  id: 'SetDeviceGrantParams',
 })
 export const SetGatewaySecureParams: z.ZodObject<{
   gateway: typeof GatewayId
@@ -5435,6 +5464,29 @@ export const Api = {
               _FINAL: /* @__PURE__ */ z.null(),
             },
           },
+        },
+      },
+    },
+    devices: {
+      _PARAMS: /* @__PURE__ */ empty,
+      _CHILDREN: {
+        list: {
+          _PARAMS: /* @__PURE__ */ z.intersection(
+            z.intersection(
+              object({ format: IoFormat.nullable().default(() => null) }),
+              empty,
+            ),
+            empty,
+          ),
+          _RETURN: /* @__PURE__ */ z.record(z.string(), Device),
+          _ITEM: /* @__PURE__ */ z.never(),
+          _FINAL: /* @__PURE__ */ z.null(),
+        },
+        'set-grant': {
+          _PARAMS: /* @__PURE__ */ SetDeviceGrantParams,
+          _RETURN: /* @__PURE__ */ z.null(),
+          _ITEM: /* @__PURE__ */ z.never(),
+          _FINAL: /* @__PURE__ */ z.null(),
         },
       },
     },
