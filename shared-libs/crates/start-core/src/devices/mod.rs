@@ -32,6 +32,33 @@ pub enum DeviceKind {
 rpc_toolkit::reflect_ts!(DeviceKind);
 rpc_toolkit::ts_export!(DeviceKind, namespaces = [""]);
 
+/// How a device is attached to the server.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, VisitVariants,
+)]
+#[serde(rename_all = "camelCase")]
+pub enum DeviceConnection {
+    Usb,
+    Builtin,
+}
+
+rpc_toolkit::reflect_ts!(DeviceConnection);
+rpc_toolkit::ts_export!(DeviceConnection, namespaces = [""]);
+
+/// The newest kind of disc an optical drive reads.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, VisitVariants,
+)]
+#[serde(rename_all = "camelCase")]
+pub enum DiscFormat {
+    Cd,
+    Dvd,
+    Bluray,
+}
+
+rpc_toolkit::reflect_ts!(DiscFormat);
+rpc_toolkit::ts_export!(DiscFormat, namespaces = [""]);
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, HasModel, VisitFields)]
 #[serde(rename_all = "camelCase")]
 #[model = "Model<Self>"]
@@ -40,6 +67,10 @@ pub struct Device {
     pub name: String,
     pub connected: bool,
     pub grants: BTreeSet<PackageId>,
+    #[serde(default)]
+    pub connection: Option<DeviceConnection>,
+    #[serde(default)]
+    pub format: Option<DiscFormat>,
 }
 
 rpc_toolkit::reflect_ts!(Device);
@@ -63,7 +94,12 @@ fn reconcile(
             name: drive.name.clone(),
             connected: true,
             grants: BTreeSet::new(),
+            connection: None,
+            format: None,
         });
+        device.connection = Some(drive.connection);
+        // udev may not have probed a drive that was only just plugged in.
+        device.format = drive.format.or(device.format);
         device.name = drive.name.clone();
         device.connected = true;
     }
@@ -83,7 +119,7 @@ fn next_devices(db: &DatabaseModel, drives: &[optical::OpticalDrive]) -> Result<
 }
 
 async fn refresh(ctx: &RpcContext) -> Result<(), Error> {
-    let drives = optical::scan(Path::new("/sys")).await;
+    let drives = optical::scan(Path::new("/sys"), Path::new("/run/udev/data")).await;
     let db = ctx.db.peek().await;
     if db.as_public().as_devices().de().ok() == Some(next_devices(&db, &drives)?) {
         return Ok(());
@@ -114,7 +150,7 @@ pub(crate) async fn granted_nodes(
     package: &PackageId,
 ) -> BTreeSet<optical::OpticalNode> {
     let devices: Devices = db.as_public().as_devices().de().unwrap_or_default();
-    optical::scan(Path::new("/sys"))
+    optical::scan(Path::new("/sys"), Path::new("/run/udev/data"))
         .await
         .into_iter()
         .filter(|drive| {
@@ -260,6 +296,8 @@ mod tests {
             name: "drive".into(),
             connected: true,
             grants,
+            connection: None,
+            format: None,
         };
         let devices = Devices::from([
             ("granted".into(), device(BTreeSet::from([package.clone()]))),

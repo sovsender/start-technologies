@@ -3,11 +3,11 @@ import { Component, computed, inject, input, signal } from '@angular/core'
 import { toObservable, toSignal } from '@angular/core/rxjs-interop'
 import { FormsModule } from '@angular/forms'
 import { i18nPipe, TaskService } from '@start9labs/shared'
-import { TuiCell, TuiTitle } from '@taiga-ui/core'
 import { TuiSwitch } from '@taiga-ui/kit'
 import { PatchDB } from 'patch-db-client'
 import { switchMap } from 'rxjs'
 
+import { DeviceCard } from 'src/app/routes/portal/components/device-card'
 import { ApiService } from 'src/app/services/api/embassy-api.service'
 import { DataModel } from 'src/app/services/patch-db/data-model'
 import { getCurrentManifest } from 'src/app/utils/get-package-data'
@@ -17,37 +17,35 @@ import { getCurrentManifest } from 'src/app/utils/get-package-data'
     <section class="g-card">
       <header>{{ 'Devices' | i18n }}</header>
       @for (entry of matching() | keyvalue; track entry.key) {
-        <label tuiCell>
-          <span tuiTitle>
-            {{ entry.value.name }}
-            <span tuiSubtitle>
-              {{
-                (entry.value.connected ? 'Connected' : 'Not connected') | i18n
-              }}
-            </span>
-          </span>
+        <device-card [device]="entry.value">
           <input
+            action
             tuiSwitch
             type="checkbox"
+            [attr.aria-label]="entry.value.name"
             [disabled]="pending()"
             [ngModel]="
               choice()[entry.key] ?? entry.value.grants.includes(pkgId())
             "
             (ngModelChange)="setGrant(entry.key, $event)"
           />
-        </label>
+        </device-card>
       } @empty {
-        <p>{{ 'No matching devices' | i18n }}</p>
+        <p>
+          {{
+            'Plug in a CD, DVD or Blu-ray drive and it will appear here.' | i18n
+          }}
+        </p>
       }
     </section>
   `,
   styles: `
     section {
-      max-inline-size: 32rem;
+      max-inline-size: 40rem;
     }
   `,
   host: { class: 'g-subpage' },
-  imports: [FormsModule, i18nPipe, KeyValuePipe, TuiCell, TuiSwitch, TuiTitle],
+  imports: [FormsModule, i18nPipe, KeyValuePipe, TuiSwitch, DeviceCard],
 })
 export default class ServiceDevices {
   private readonly patch = inject<PatchDB<DataModel>>(PatchDB)

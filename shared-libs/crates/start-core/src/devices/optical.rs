@@ -1,6 +1,8 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
+use super::{DeviceConnection, DiscFormat};
+
 const SCSI_TYPE_MMC: &str = "5";
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -29,6 +31,8 @@ pub struct OpticalDrive {
     pub id: String,
     pub name: String,
     pub nodes: BTreeSet<OpticalNode>,
+    pub connection: DeviceConnection,
+    pub format: Option<DiscFormat>,
 }
 
 fn slug(parts: &[&str]) -> String {
@@ -41,16 +45,57 @@ fn slug(parts: &[&str]) -> String {
         .join("-")
 }
 
-/// The USB serial of the nearest ancestor that has one, else the SCSI unit serial page.
-async fn serial(sys: &Path, device: &Path) -> Option<String> {
+/// The nearest ancestor that is a USB device.
+async fn usb_ancestor<'a>(sys: &Path, device: &'a Path) -> Option<&'a Path> {
     for dir in device.ancestors().take_while(|dir| dir.starts_with(sys)) {
         if tokio::fs::metadata(dir.join("idVendor")).await.is_ok() {
-            if let Some(serial) = read_trimmed(dir.join("serial")).await {
-                if !serial.is_empty() {
-                    return Some(serial);
-                }
+            return Some(dir);
+        }
+    }
+    None
+}
+
+/// What udev's `cdrom_id` found the drive able to read.
+async fn disc_format(udev: &Path, major: u32, minor: u32) -> Option<DiscFormat> {
+    let properties = read_trimmed(udev.join(format!("b{major}:{minor}"))).await?;
+    let has = |key: &str| properties.lines().any(|line| line == format!("E:{key}=1"));
+    if has("ID_CDROM_BD") {
+        Some(DiscFormat::Bluray)
+    } else if has("ID_CDROM_DVD") {
+        Some(DiscFormat::Dvd)
+    } else if has("ID_CDROM") {
+        Some(DiscFormat::Cd)
+    } else {
+        None
+    }
+}
+
+/// The vendor and model, without a vendor the model already starts with.
+fn label(vendor: &str, model: &str) -> String {
+    let repeated = model
+        .split_whitespace()
+        .next()
+        .is_some_and(|first| first.eq_ignore_ascii_case(vendor));
+    // SATA drives report "ATA" in place of a vendor.
+    let vendor = if repeated || vendor == "ATA" {
+        ""
+    } else {
+        vendor
+    };
+    [vendor, model]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The USB serial of the nearest ancestor that has one, else the SCSI unit serial page.
+async fn serial(sys: &Path, device: &Path) -> Option<String> {
+    if let Some(dir) = usb_ancestor(sys, device).await {
+        if let Some(serial) = read_trimmed(dir.join("serial")).await {
+            if !serial.is_empty() {
+                return Some(serial);
             }
-            break;
         }
     }
     let page = tokio::fs::read(device.join("vpd_pg80")).await.ok()?;
@@ -80,7 +125,7 @@ fn port(sys: &Path, device: &Path) -> String {
 }
 
 /// Every optical drive under `sys`, with its block and SCSI-generic nodes.
-pub async fn scan(sys: &Path) -> Vec<OpticalDrive> {
+pub async fn scan(sys: &Path, udev: &Path) -> Vec<OpticalDrive> {
     let mut drives = Vec::<OpticalDrive>::new();
     let Ok(sys) = tokio::fs::canonicalize(sys).await else {
         return drives;
@@ -151,11 +196,13 @@ pub async fn scan(sys: &Path) -> Vec<OpticalDrive> {
         if drives.iter().any(|d| d.id == id) {
             id = by_port();
         }
-        let label = [vendor.as_str(), model.as_str()]
-            .into_iter()
-            .filter(|s| !s.is_empty())
-            .collect::<Vec<_>>()
-            .join(" ");
+        let label = label(&vendor, &model);
+        let connection = if usb_ancestor(&sys, &device).await.is_some() {
+            DeviceConnection::Usb
+        } else {
+            DeviceConnection::Builtin
+        };
+        let format = disc_format(udev, major, minor).await;
         drives.push(OpticalDrive {
             id,
             name: if label.is_empty() {
@@ -164,6 +211,8 @@ pub async fn scan(sys: &Path) -> Vec<OpticalDrive> {
                 label
             },
             nodes,
+            connection,
+            format,
         });
     }
     drives
@@ -201,7 +250,7 @@ mod tests {
     }
 
     async fn nodes(sys: &Path) -> BTreeSet<OpticalNode> {
-        scan(sys).await.into_iter().flat_map(|d| d.nodes).collect()
+        scan(sys, &sys.join("udev")).await.into_iter().flat_map(|d| d.nodes).collect()
     }
 
     #[tokio::test]
@@ -218,7 +267,7 @@ mod tests {
             "\0\u{80}\0\u{4}AB12",
         );
 
-        let drives = scan(root).await;
+        let drives = scan(root, &root.join("udev")).await;
         assert_eq!(drives[0].name, "HL-DT-ST BD-RE");
         assert!(drives[0].id.starts_with("optical-hl-dt-st-bd-re-"));
         assert!(drives[0].id.ends_with("ab12"));
@@ -252,6 +301,25 @@ mod tests {
                 Path::new("/sys/devices/virtio3/host0/target0:0:2/0:0:2:0")
             ),
         );
+    }
+
+    #[tokio::test]
+    async fn reads_the_disc_format_from_udev() {
+        let udev = tempfile::tempdir().unwrap();
+        write(udev.path(), "b11:0", "E:ID_CDROM=1\nE:ID_CDROM_DVD=1\n");
+        write(udev.path(), "b11:1", "E:ID_CDROM=1\nE:ID_CDROM_BD=1\n");
+
+        let format = |minor| disc_format(udev.path(), 11, minor);
+        assert_eq!(format(0).await, Some(DiscFormat::Dvd));
+        assert_eq!(format(1).await, Some(DiscFormat::Bluray));
+        assert_eq!(format(2).await, None);
+    }
+
+    #[test]
+    fn a_label_does_not_repeat_the_vendor() {
+        assert_eq!(label("QEMU", "QEMU DVD-ROM"), "QEMU DVD-ROM");
+        assert_eq!(label("ATA", "BD-RE"), "BD-RE");
+        assert_eq!(label("HL-DT-ST", "BD-RE"), "HL-DT-ST BD-RE");
     }
 
     #[test]
@@ -290,13 +358,13 @@ mod tests {
         write(root, "class/block/sr1/device/scsi_generic/sg2/.keep", "");
         write(root, "class/scsi_generic/sg2/dev", "21:2\n");
 
-        assert!(scan(root).await.is_empty());
+        assert!(scan(root, &root.join("udev")).await.is_empty());
     }
 
     #[tokio::test]
     async fn a_missing_sysfs_yields_no_drives() {
         let sys = tempfile::tempdir().unwrap();
-        assert!(scan(&sys.path().join("absent")).await.is_empty());
+        assert!(scan(&sys.path().join("absent"), sys.path()).await.is_empty());
     }
 
     #[tokio::test]

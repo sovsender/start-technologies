@@ -391,6 +391,19 @@ export const DeviceFilter: z.ZodObject<{
 }).meta({
   id: 'DeviceFilter',
 })
+export const DeviceConnection: z.ZodEnum<{
+  usb: 'usb'
+  builtin: 'builtin'
+}> = /* @__PURE__ */ z.enum(['usb', 'builtin']).meta({
+  id: 'DeviceConnection',
+})
+export const DiscFormat: z.ZodEnum<{
+  cd: 'cd'
+  dvd: 'dvd'
+  bluray: 'bluray'
+}> = /* @__PURE__ */ z.enum(['cd', 'dvd', 'bluray']).meta({
+  id: 'DiscFormat',
+})
 export const DeviceKind: z.ZodEnum<{ optical: 'optical' }> = /* @__PURE__ */ z
   .enum(['optical'])
   .meta({
@@ -2907,11 +2920,15 @@ export const Device: z.ZodObject<{
   name: z.ZodString
   connected: z.ZodBoolean
   grants: z.ZodArray<typeof PackageId>
+  connection: z.ZodDefault<z.ZodNullable<typeof DeviceConnection>>
+  format: z.ZodDefault<z.ZodNullable<typeof DiscFormat>>
 }> = /* @__PURE__ */ object({
   kind: DeviceKind,
   name: z.string(),
   connected: z.boolean(),
   grants: z.array(PackageId),
+  connection: DeviceConnection.nullable().default(null),
+  format: DiscFormat.nullable().default(null),
 }).meta({
   id: 'Device',
 })

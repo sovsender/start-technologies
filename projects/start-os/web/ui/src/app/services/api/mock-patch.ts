@@ -213,6 +213,8 @@ export const mockPatchData: DataModel = {
       name: 'HL-DT-ST BD-RE',
       connected: true,
       grants: [],
+      connection: 'usb',
+      format: 'bluray',
     },
   },
   sharedVolumes: {
