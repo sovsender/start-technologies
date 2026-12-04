@@ -56,7 +56,7 @@ export default class ServiceDevices {
 
   protected readonly pending = signal(false)
   protected readonly devices = toSignal(this.patch.watch$('devices'), {
-    initialValue: {},
+    initialValue: {} as DataModel['devices'],
   })
   protected readonly pkg = toSignal(
     toObservable(this.pkgId).pipe(
@@ -68,7 +68,7 @@ export default class ServiceDevices {
     const kinds = (pkg && getCurrentManifest(pkg).devices) || []
 
     return Object.fromEntries(
-      Object.entries(this.devices() || {}).filter(([_, device]) =>
+      Object.entries(this.devices() ?? {}).filter(([_, device]) =>
         kinds.includes(device.kind),
       ),
     )
