@@ -1017,7 +1017,8 @@ export class MockApiService extends ApiService implements StartupApiService {
       if (!volume) throw new Error('Volume not found')
       if (grant) {
         const pkg = this.mockData(`/packageData/${packageId}`) as
-          PackageDataEntry | undefined
+          | PackageDataEntry
+          | undefined
         if (!pkg || !getCurrentManifest(pkg).sharedVolumes)
           throw new Error('This service cannot use shared volumes')
       }
@@ -1281,7 +1282,8 @@ export class MockApiService extends ApiService implements StartupApiService {
         }
         for (const [offset, id] of volumes.entries()) {
           const volume = this.mockData(`/sharedVolumes/${id}`) as
-            T.SharedVolume | undefined
+            | T.SharedVolume
+            | undefined
           const inspection = volume
             ? await this.rpc.volumes.inspect({ id })
             : null
@@ -2923,7 +2925,8 @@ export class MockApiService extends ApiService implements StartupApiService {
 
   private mockGatewayDns(id: string, servers: string[] | null): T.DnsSettings {
     const gateway = this.mockData('/serverInfo/network/gateways/' + id) as
-      T.NetworkInterfaceInfo | undefined
+      | T.NetworkInterfaceInfo
+      | undefined
     if (!gateway) throw new Error('Unknown gateway')
     const staticServers = this.mockDnsServers(servers)
     const provided = gateway.ipInfo?.dnsServers ?? []

@@ -130,7 +130,11 @@ export class StartSdk<Manifest extends T.SDKManifest> {
    */
   build(isReady: AnyNeverCond<[Manifest], 'Build not ready', true>) {
     type NestedEffects =
-      'subcontainer' | 'store' | 'action' | 'plugin' | 'notification'
+      | 'subcontainer'
+      | 'store'
+      | 'action'
+      | 'plugin'
+      | 'notification'
     type InterfaceEffects =
       | 'getServiceInterface'
       | 'listServiceInterfaces'
