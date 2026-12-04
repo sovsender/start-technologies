@@ -228,8 +228,14 @@ mod tests {
     fn a_port_id_ignores_the_scsi_host_number() {
         let sys = Path::new("/sys");
         assert_eq!(
-            port(sys, Path::new("/sys/devices/usb2/2-1/host6/target6:0:0/6:0:0:0")),
-            port(sys, Path::new("/sys/devices/usb2/2-1/host9/target9:0:0/9:0:0:0")),
+            port(
+                sys,
+                Path::new("/sys/devices/usb2/2-1/host6/target6:0:0/6:0:0:0")
+            ),
+            port(
+                sys,
+                Path::new("/sys/devices/usb2/2-1/host9/target9:0:0/9:0:0:0")
+            ),
         );
     }
 
@@ -237,8 +243,14 @@ mod tests {
     fn drives_sharing_a_host_have_different_port_ids() {
         let sys = Path::new("/sys");
         assert_ne!(
-            port(sys, Path::new("/sys/devices/virtio3/host0/target0:0:1/0:0:1:0")),
-            port(sys, Path::new("/sys/devices/virtio3/host0/target0:0:2/0:0:2:0")),
+            port(
+                sys,
+                Path::new("/sys/devices/virtio3/host0/target0:0:1/0:0:1:0")
+            ),
+            port(
+                sys,
+                Path::new("/sys/devices/virtio3/host0/target0:0:2/0:0:2:0")
+            ),
         );
     }
 
