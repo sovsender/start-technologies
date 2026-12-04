@@ -1397,6 +1397,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "confined-fs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "rustix 1.1.5",
+ "tempfile",
+]
+
+[[package]]
 name = "console"
 version = "0.15.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1603,7 +1612,7 @@ dependencies = [
 [[package]]
 name = "crab_nat"
 version = "0.7.6"
-source = "git+https://github.com/Start9Labs/crab_nat.git?branch=feat%2Fcustom-pcp-options#2fea2a34ea91451240abebcc0023b8b73f78fb20"
+source = "git+https://github.com/Start9Labs/crab_nat.git?branch=feat%2Fcustom-pcp-options#2d2139c5cbafb907998b237518ce4cbd696ec55f"
 dependencies = [
  "bytes",
  "displaydoc",
@@ -8388,6 +8397,7 @@ dependencies = [
  "clap_complete",
  "clap_mangen",
  "color-eyre",
+ "confined-fs",
  "console 0.16.6",
  "console-subscriber",
  "const_format",
@@ -8544,7 +8554,7 @@ dependencies = [
 
 [[package]]
 name = "start-tunnel"
-version = "1.5.2"
+version = "1.6.0"
 dependencies = [
  "include_dir",
  "mimalloc",
@@ -8559,6 +8569,7 @@ dependencies = [
  "bincode 2.0.1",
  "chacha20",
  "clap",
+ "confined-fs",
  "crc32fast",
  "criterion",
  "crossbeam-channel",
@@ -8591,7 +8602,7 @@ dependencies = [
 
 [[package]]
 name = "startwrt-core"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "async_cell",
  "axum",
