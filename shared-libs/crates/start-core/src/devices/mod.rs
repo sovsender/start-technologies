@@ -14,6 +14,7 @@ use crate::db::model::DatabaseModel;
 use crate::db::model::package::ManifestPreference;
 use crate::mcp::{EFFECT, Effect};
 use crate::prelude::*;
+use crate::util::serde::HandlerExtSerde;
 
 pub(crate) mod optical;
 
@@ -167,6 +168,7 @@ pub async fn list(ctx: RpcContext) -> Result<Devices, Error> {
         .peek()
         .await
         .as_public()
+        .as_metadata()
         .as_devices()
         .de()
         .unwrap_or_default())
@@ -237,6 +239,7 @@ pub async fn set_grant(
                     .or_not_found(&package_id)?
                     .as_state_info()
                     .as_manifest(ManifestPreference::Old)
+                    .as_metadata()
                     .as_devices()
                     .de()
                     .unwrap_or_default();
