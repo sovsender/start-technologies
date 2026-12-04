@@ -19,7 +19,7 @@ try {
       ),
     )
     for (const key of preservedCapabilities) {
-      if (manifest[key] !== true)
+      if (!(manifest[key] === true || manifest[key]?.length > 0))
         throw new Error(
           `The packer did not preserve ${key}. Upgrade start-cli to a build that supports it.`,
         )

@@ -274,7 +274,7 @@ impl TryFrom<ManifestV1> for Manifest {
                 userspace_filesystems: false,
                 virtual_networking: false,
                 hardware_virtualization: false,
-                optical_drives: false,
+                devices: Default::default(),
                 plugins: BTreeSet::new(),
                 satisfies: BTreeSet::new(),
             },

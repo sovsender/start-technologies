@@ -70,6 +70,7 @@ pub mod db;
 pub mod dependencies;
 pub mod developer;
 pub mod diagnostic;
+pub mod devices;
 pub mod disk;
 pub mod error;
 pub mod firmware;
@@ -263,6 +264,12 @@ pub fn main_api<C: Context>() -> ParentHandler<C> {
                     auth::token::<C, RpcContext>().with_about("about.commands-auth-tokens"),
                 )
                 .with_about("about.commands-authentication"),
+        )
+        .subcommand(
+            "devices",
+            devices::handler::<C>()
+                .with_metadata("sync_db", Value::Bool(true))
+                .with_about("about.commands-devices"),
         )
         .subcommand(
             "volumes",

@@ -2,4 +2,4 @@
 release-notes: false
 ---
 
-- Set `opticalDrives: true` in the manifest to grant a service the server's optical drives. The capability needs a StartOS release that supports it.
+- Declare `devices: ['optical']` in the manifest to let the user grant optical drives to a service, and read the grants with `sdk.getDevices`. Needs a StartOS release that supports it.

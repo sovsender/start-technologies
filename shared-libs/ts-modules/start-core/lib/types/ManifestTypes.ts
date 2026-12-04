@@ -147,10 +147,10 @@ export type SDKManifest = {
   readonly hardwareVirtualization?: boolean
 
   /**
-   * @description Grants optical drives and their SCSI generic nodes, including ones plugged in
-   * later.
+   * @description Kinds of device the user may grant to this service. Declaring one grants
+   * nothing: the user chooses devices on the service's Devices page.
    */
-  readonly opticalDrives?: boolean
+  readonly devices?: T.DeviceKind[]
 
   /** Enables user grants of shared volumes; opting in grants no access automatically. */
   readonly sharedVolumes?: T.Manifest['sharedVolumes']

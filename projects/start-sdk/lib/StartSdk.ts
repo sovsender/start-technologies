@@ -60,6 +60,7 @@ import {
   GetSystemSmtp,
   getRootCa,
   getServiceManifest,
+  getDevices,
   getSharedVolumes,
   nullIfEmpty,
   splitCommand,
@@ -129,11 +130,7 @@ export class StartSdk<Manifest extends T.SDKManifest> {
    */
   build(isReady: AnyNeverCond<[Manifest], 'Build not ready', true>) {
     type NestedEffects =
-      | 'subcontainer'
-      | 'store'
-      | 'action'
-      | 'plugin'
-      | 'notification'
+      'subcontainer' | 'store' | 'action' | 'plugin' | 'notification'
     type InterfaceEffects =
       | 'getServiceInterface'
       | 'listServiceInterfaces'
@@ -162,6 +159,7 @@ export class StartSdk<Manifest extends T.SDKManifest> {
       | 'setDataVersion'
       | 'getServiceManifest'
       | 'getSharedVolumes'
+      | 'getDevices'
       | 'prepareUpload'
       | 'prepareDownload'
       | 'resolveUpload'
@@ -653,6 +651,11 @@ export class StartSdk<Manifest extends T.SDKManifest> {
       getRootCa,
       /** Retrieve the manifest of any installed service package by its ID */
       getServiceManifest,
+      /**
+       * Devices the user has granted to this service, and whether each is connected. The
+       * manifest must declare `devices`.
+       */
+      getDevices: (effects: Effects) => getDevices(effects),
       /** User-granted shared volumes, including names, access mode, and availability. */
       getSharedVolumes: (
         effects: Manifest extends { sharedVolumes: true } ? Effects : never,

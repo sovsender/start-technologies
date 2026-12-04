@@ -156,7 +156,7 @@ impl PersistentContainer {
     }
 
     async fn new_filesystem(ctx: &RpcContext, s9pk: S9pk) -> Result<Self, Error> {
-        let lxc_container = ctx
+        let mut lxc_container = ctx
             .lxc_manager
             .create(
                 Some(
@@ -169,10 +169,14 @@ impl PersistentContainer {
                     userspace_filesystems: s9pk.manifest.metadata.userspace_filesystems,
                     virtual_networking: s9pk.manifest.metadata.virtual_networking,
                     hardware_virtualization: s9pk.manifest.metadata.hardware_virtualization,
-                    optical_drives: s9pk.manifest.metadata.optical_drives,
                 },
             )
             .await?;
+        if !s9pk.as_manifest().metadata.devices.is_empty() {
+            lxc_container
+                .track_devices(ctx.db.clone(), s9pk.as_manifest().id.clone())
+                .await;
+        }
         let shared_volumes = if s9pk.as_manifest().shared_volumes {
             crate::shared_volumes::mounts::SharedVolumeMounts::new(lxc_container.rootfs_dir())
                 .boxed()

@@ -23,8 +23,10 @@ use crate::disk::mount::filesystem::overlayfs::OverlayGuard;
 use crate::disk::mount::filesystem::{MountType, ReadOnly, ReadWrite};
 use crate::disk::mount::guard::{GenericMountGuard, TmpMountGuard};
 use crate::disk::mount::util::unmount;
+use crate::db::model::Database;
 use crate::prelude::*;
 use crate::service::ServiceStats;
+use crate::devices::optical;
 use crate::util::future::NonDetachingJoinHandle;
 use crate::util::io::{open_file, write_file_owned_atomic};
 use crate::util::rpc_client::UnixRpcClient;
@@ -32,7 +34,6 @@ use crate::util::{FromStrParser, Invoke, new_guid};
 use crate::{InvalidId, PackageId};
 
 mod filesystem;
-mod optical;
 
 pub(crate) use filesystem::{BASE_IDMAP, service_filesystem, service_idmap, unshifted_filesystem};
 
@@ -57,7 +58,7 @@ const HARDWARE_ACCELERATION_PATHS: &[&str] = &["/dev/dri", "/dev/nvidia*", "/dev
 const USERSPACE_FILESYSTEM_PATHS: &[&str] = &["/dev/fuse"];
 const VIRTUAL_NETWORKING_PATHS: &[&str] = &["/dev/net/tun"];
 const HARDWARE_VIRTUALIZATION_PATHS: &[&str] = &["/dev/kvm"];
-const OPTICAL_DRIVE_POLL_INTERVAL: Duration = Duration::from_secs(2);
+const DEVICE_POLL_INTERVAL: Duration = Duration::from_secs(2);
 
 #[cfg(all(test, target_os = "linux"))]
 mod gc_tests;
@@ -242,7 +243,7 @@ pub struct LxcContainer {
     rpc_bind: TmpMountGuard,
     log_mount: Option<ConfinedMount>,
     config: LxcConfig,
-    optical_drives: Option<NonDetachingJoinHandle<()>>,
+    device_tracker: Option<NonDetachingJoinHandle<()>>,
     exited: bool,
 }
 impl LxcContainer {
@@ -358,13 +359,13 @@ impl LxcContainer {
             .arg("DEBUG")
             .invoke(ErrorKind::Lxc)
             .await?;
-        let mut res = Self {
+        let res = Self {
             manager: Arc::downgrade(manager),
             rootfs,
             guid: Arc::new(ContainerId::try_from(&*guid)?),
             rpc_bind,
             config,
-            optical_drives: None,
+            device_tracker: None,
             exited: false,
             log_mount,
         };
@@ -377,29 +378,31 @@ impl LxcContainer {
             )
             .await?;
         }
-        if res.config.optical_drives {
-            res.optical_drives = Some(res.track_optical_drives().await);
-        }
         Ok(res)
     }
 
-    async fn track_optical_drives(&self) -> NonDetachingJoinHandle<()> {
+    /// Keeps the container's device nodes equal to the user's grants, following hotplug.
+    pub async fn track_devices(&mut self, db: TypedPatchDb<Database>, package: PackageId) {
         let guid = self.guid.clone();
         let rootfs = self.rootfs_dir().to_path_buf();
         let mut applied = BTreeSet::new();
-        if let Err(e) = sync_optical_drives(&**guid, &rootfs, &mut applied).await {
-            tracing::warn!("optical drives for {}: {e}", &**guid);
+        if let Err(e) = sync_devices(&**guid, &rootfs, &db, &package, &mut applied).await {
+            tracing::warn!("devices for {package}: {e}");
             tracing::debug!("{e:?}");
         }
-        tokio::spawn(async move {
-            loop {
-                tokio::time::sleep(OPTICAL_DRIVE_POLL_INTERVAL).await;
-                if let Err(e) = sync_optical_drives(&**guid, &rootfs, &mut applied).await {
-                    tracing::debug!("optical drives for {}: {e:?}", &**guid);
+        self.device_tracker = Some(
+            tokio::spawn(async move {
+                loop {
+                    tokio::time::sleep(DEVICE_POLL_INTERVAL).await;
+                    if let Err(e) =
+                        sync_devices(&**guid, &rootfs, &db, &package, &mut applied).await
+                    {
+                        tracing::debug!("devices for {package}: {e:?}");
+                    }
                 }
-            }
-        })
-        .into()
+            })
+            .into(),
+        );
     }
 
     #[cfg(not(target_os = "linux"))]
@@ -562,7 +565,7 @@ impl LxcContainer {
 
     #[instrument(skip_all)]
     pub async fn exit(mut self) -> Result<(), Error> {
-        self.optical_drives.take();
+        self.device_tracker.take();
         Command::new("lxc-stop")
             .arg("--name")
             .arg(&**self.guid)
@@ -731,12 +734,14 @@ impl LxcContainer {
     }
 }
 
-async fn sync_optical_drives(
+async fn sync_devices(
     guid: &str,
     rootfs: &Path,
+    db: &TypedPatchDb<Database>,
+    package: &PackageId,
     applied: &mut BTreeSet<optical::OpticalNode>,
 ) -> Result<(), Error> {
-    let desired = optical::scan(Path::new("/sys")).await;
+    let desired = crate::devices::granted_nodes(&db.peek().await, package).await;
     let (removed, added) = optical::plan(applied, &desired);
     // A failure on one node must not hold up the others (a second drive, or a removal), so keep
     // going and report the first error. A failed node stays unapplied and retries on the next tick.
@@ -870,7 +875,6 @@ pub struct LxcConfig {
     pub userspace_filesystems: bool,
     pub virtual_networking: bool,
     pub hardware_virtualization: bool,
-    pub optical_drives: bool,
 }
 impl LxcConfig {
     fn granted_device_paths(&self) -> Vec<&'static [&'static str]> {
@@ -986,7 +990,6 @@ mod test {
             userspace_filesystems: true,
             virtual_networking: true,
             hardware_virtualization: true,
-            optical_drives: true,
         };
         assert_eq!(
             config.granted_device_paths(),

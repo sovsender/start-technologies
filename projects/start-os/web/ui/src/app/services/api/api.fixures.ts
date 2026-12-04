@@ -386,7 +386,7 @@ export namespace Mock {
     userspaceFilesystems: false,
     virtualNetworking: false,
     hardwareVirtualization: false,
-    opticalDrives: false,
+    devices: [],
     plugins: [],
   }
 
@@ -444,7 +444,7 @@ export namespace Mock {
     userspaceFilesystems: false,
     virtualNetworking: false,
     hardwareVirtualization: false,
-    opticalDrives: false,
+    devices: [],
     plugins: [],
   }
 
@@ -488,7 +488,7 @@ export namespace Mock {
     userspaceFilesystems: false,
     virtualNetworking: false,
     hardwareVirtualization: false,
-    opticalDrives: false,
+    devices: [],
     plugins: ['url-v0'],
   }
 
@@ -539,7 +539,7 @@ export namespace Mock {
     userspaceFilesystems: false,
     virtualNetworking: false,
     hardwareVirtualization: false,
-    opticalDrives: false,
+    devices: [],
     plugins: [],
   }
 
@@ -612,7 +612,7 @@ export namespace Mock {
             userspaceFilesystems: false,
             virtualNetworking: false,
             hardwareVirtualization: false,
-            opticalDrives: false,
+            devices: [],
             plugins: [],
           },
           '#knots:26.1.20240325:0': {
@@ -651,7 +651,7 @@ export namespace Mock {
             userspaceFilesystems: false,
             virtualNetworking: false,
             hardwareVirtualization: false,
-            opticalDrives: false,
+            devices: [],
             plugins: [],
           },
         },
@@ -700,7 +700,7 @@ export namespace Mock {
             userspaceFilesystems: false,
             virtualNetworking: false,
             hardwareVirtualization: false,
-            opticalDrives: false,
+            devices: [],
             plugins: [],
           },
           '#knots:26.1.20240325:0': {
@@ -739,7 +739,7 @@ export namespace Mock {
             userspaceFilesystems: false,
             virtualNetworking: false,
             hardwareVirtualization: false,
-            opticalDrives: false,
+            devices: [],
             plugins: [],
           },
         },
@@ -793,7 +793,7 @@ export namespace Mock {
             userspaceFilesystems: false,
             virtualNetworking: false,
             hardwareVirtualization: false,
-            opticalDrives: false,
+            devices: [],
             plugins: [],
           },
         },
@@ -845,7 +845,7 @@ export namespace Mock {
             userspaceFilesystems: false,
             virtualNetworking: false,
             hardwareVirtualization: false,
-            opticalDrives: false,
+            devices: [],
             plugins: [],
           },
         },
@@ -898,7 +898,7 @@ export namespace Mock {
             userspaceFilesystems: false,
             virtualNetworking: false,
             hardwareVirtualization: false,
-            opticalDrives: false,
+            devices: [],
             plugins: [],
           },
         },
@@ -1023,7 +1023,7 @@ For the full changelog, see https://github.com/bitcoin/bitcoin/blob/v27.0.0/doc/
           userspaceFilesystems: false,
           virtualNetworking: false,
           hardwareVirtualization: false,
-          opticalDrives: false,
+          devices: [],
           plugins: [],
         },
         '#knots:27.1.0:0': {
@@ -1062,7 +1062,7 @@ For the full changelog, see https://github.com/bitcoin/bitcoin/blob/v27.0.0/doc/
           userspaceFilesystems: false,
           virtualNetworking: false,
           hardwareVirtualization: false,
-          opticalDrives: false,
+          devices: [],
           plugins: [],
         },
       },
@@ -1114,7 +1114,7 @@ For the full changelog, see https://github.com/bitcoin/bitcoin/blob/v27.0.0/doc/
           userspaceFilesystems: false,
           virtualNetworking: false,
           hardwareVirtualization: false,
-          opticalDrives: false,
+          devices: [],
           plugins: [],
         },
       },
@@ -1172,7 +1172,7 @@ Full changelog: https://github.com/Kixunil/btc-rpc-proxy/blob/master/CHANGELOG.m
           userspaceFilesystems: false,
           virtualNetworking: false,
           hardwareVirtualization: false,
-          opticalDrives: false,
+          devices: [],
           plugins: [],
         },
         '#test:0.5.0:0': {
@@ -1210,7 +1210,7 @@ Full changelog: https://github.com/Kixunil/btc-rpc-proxy/blob/master/CHANGELOG.m
           userspaceFilesystems: false,
           virtualNetworking: false,
           hardwareVirtualization: false,
-          opticalDrives: false,
+          devices: [],
           plugins: [],
         },
       },

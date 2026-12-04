@@ -560,6 +560,10 @@ impl RpcContext {
         #[cfg(target_os = "linux")]
         {
             let weak = Arc::downgrade(&seed);
+            res.add_cron(crate::devices::watch(move || {
+                weak.upgrade().map(|seed| Self(seed, None))
+            }));
+            let weak = Arc::downgrade(&seed);
             res.add_cron(crate::shared_volumes::watch::run(move || {
                 weak.upgrade().map(|seed| Self(seed, None))
             }));

@@ -170,39 +170,39 @@ test('an explicit compatibility override cannot understate shared-volume support
   ).toBe('0.4.3')
 })
 
-test('optical-drive capability defaults to false and preserves explicit opt-in', () => {
+test('device kinds default to none and preserve what the manifest declares', () => {
   expect(
     buildManifest({
       versionGraph: versions,
       manifest: manifest(),
       dependencies: Dependencies.of(),
       i18n,
-    }).opticalDrives,
-  ).toBe(false)
+    }).devices,
+  ).toEqual([])
   const built = buildManifest({
     versionGraph: versions,
-    manifest: setupManifest({ ...manifest(), opticalDrives: true }),
+    manifest: setupManifest({ ...manifest(), devices: ['optical'] }),
     dependencies: Dependencies.of(),
     i18n,
   })
-  expect(built.opticalDrives).toBe(true)
+  expect(built.devices).toEqual(['optical'])
   expect(built.osVersion).toBe('0.4.3')
 })
 
-test('an explicit compatibility override cannot understate optical-drive support', () => {
+test('an explicit compatibility override cannot understate device support', () => {
   for (const osVersion of ['0.4.2', '0.4.1.1']) {
     expect(() =>
       buildManifest({
         versionGraph: versions,
         manifest: setupManifest({
           ...manifest(),
-          opticalDrives: true,
+          devices: ['optical'],
           osVersion,
         }),
         dependencies: Dependencies.of(),
         i18n,
       }),
-    ).toThrow('Optical drives require StartOS 0.4.3 or later')
+    ).toThrow('Device grants require StartOS 0.4.3 or later')
   }
 })
 

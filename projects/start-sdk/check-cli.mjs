@@ -11,8 +11,8 @@ const { manifest } = createRequire(import.meta.url)(
 )
 export const requiresSharedVolumes = !!manifest.sharedVolumes
 // Capabilities a start-cli that predates them silently drops while packing.
-export const preservedCapabilities = ['sharedVolumes', 'opticalDrives'].filter(
-  (key) => manifest[key] === true,
+export const preservedCapabilities = ['sharedVolumes', 'devices'].filter(
+  key => manifest[key] === true || manifest[key]?.length > 0,
 )
 
 function checkCli() {
