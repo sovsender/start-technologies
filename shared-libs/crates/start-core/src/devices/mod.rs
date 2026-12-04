@@ -78,7 +78,6 @@ fn next_devices(db: &DatabaseModel, drives: &[optical::OpticalDrive]) -> Result<
         .keys()?
         .into_iter()
         .collect();
-    // Databases written before this catalog existed have no entry yet.
     let current = db.as_public().as_devices().de().unwrap_or_default();
     Ok(reconcile(current, drives, &installed))
 }

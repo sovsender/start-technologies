@@ -60,16 +60,23 @@ async fn serial(sys: &Path, device: &Path) -> Option<String> {
     (!serial.is_empty()).then_some(serial)
 }
 
-/// The device path up to the SCSI host, whose number changes every time a drive is replugged.
+/// Where a drive is plugged in: the path up to the SCSI host, then its channel, target and LUN, which
+/// tell apart drives sharing a host. The host number is left out because it changes on every replug.
 fn port(sys: &Path, device: &Path) -> String {
     let path = device.strip_prefix(sys).unwrap_or(device);
-    slug(
-        &path
-            .components()
-            .filter_map(|c| c.as_os_str().to_str())
-            .take_while(|c| !c.starts_with("host"))
-            .collect::<Vec<_>>(),
-    )
+    let mut parts = path
+        .components()
+        .filter_map(|c| c.as_os_str().to_str())
+        .take_while(|c| !c.starts_with("host"))
+        .collect::<Vec<_>>();
+    if let Some((_, address)) = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .and_then(|name| name.split_once(':'))
+    {
+        parts.push(address);
+    }
+    slug(&parts)
 }
 
 /// Every optical drive under `sys`, with its block and SCSI-generic nodes.
@@ -221,8 +228,17 @@ mod tests {
     fn a_port_id_ignores_the_scsi_host_number() {
         let sys = Path::new("/sys");
         assert_eq!(
-            port(sys, Path::new("/sys/devices/usb2/2-1/host6/target6:0:0")),
-            port(sys, Path::new("/sys/devices/usb2/2-1/host9/target9:0:0")),
+            port(sys, Path::new("/sys/devices/usb2/2-1/host6/target6:0:0/6:0:0:0")),
+            port(sys, Path::new("/sys/devices/usb2/2-1/host9/target9:0:0/9:0:0:0")),
+        );
+    }
+
+    #[test]
+    fn drives_sharing_a_host_have_different_port_ids() {
+        let sys = Path::new("/sys");
+        assert_ne!(
+            port(sys, Path::new("/sys/devices/virtio3/host0/target0:0:1/0:0:1:0")),
+            port(sys, Path::new("/sys/devices/virtio3/host0/target0:0:2/0:0:2:0")),
         );
     }
 

@@ -30,7 +30,9 @@ import { getCurrentManifest } from 'src/app/utils/get-package-data'
             tuiSwitch
             type="checkbox"
             [disabled]="pending()"
-            [ngModel]="entry.value.grants.includes(pkgId())"
+            [ngModel]="
+              choice()[entry.key] ?? entry.value.grants.includes(pkgId())
+            "
             (ngModelChange)="setGrant(entry.key, $event)"
           />
         </label>
@@ -55,6 +57,8 @@ export default class ServiceDevices {
   public readonly pkgId = input.required<string>()
 
   protected readonly pending = signal(false)
+  // The switch position being saved, dropped afterwards so a failed save snaps back.
+  protected readonly choice = signal<Record<string, boolean>>({})
   protected readonly devices = toSignal(this.patch.watch$('devices'), {
     initialValue: {} as DataModel['devices'],
   })
@@ -76,6 +80,7 @@ export default class ServiceDevices {
 
   protected async setGrant(id: string, granted: boolean) {
     this.pending.set(true)
+    this.choice.set({ [id]: granted })
     await this.tasks.run(
       () =>
         this.api.rpc.devices.setGrant({
@@ -85,6 +90,7 @@ export default class ServiceDevices {
         }),
       'Saving',
     )
+    this.choice.set({})
     this.pending.set(false)
   }
 }

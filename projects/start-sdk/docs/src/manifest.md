@@ -368,7 +368,7 @@ Declaring a kind grants nothing. The user grants individual drives on the servic
 Read the grants with `sdk.getDevices(effects)`, for example to ask the user to grant a drive. Each entry has an `id`, `kind`, `name` and `connected`. To restart the service when a grant changes but not when a drive is unplugged, watch only the ids:
 
 ```typescript
-await Watchable.from(effects, sdk.getDevices(effects), (a, b) => a.map(d => d.id).join() === b.map(d => d.id).join()).const()
+await utils.Watchable.from(effects, sdk.getDevices(effects), (a, b) => a.map(d => d.id).join() === b.map(d => d.id).join()).const()
 ```
 
 > [!WARNING]
