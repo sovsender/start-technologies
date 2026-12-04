@@ -168,7 +168,6 @@ pub async fn list(ctx: RpcContext) -> Result<Devices, Error> {
         .peek()
         .await
         .as_public()
-        .as_metadata()
         .as_devices()
         .de()
         .unwrap_or_default())
