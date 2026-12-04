@@ -1122,4 +1122,8 @@ export default {
   1328: 'Dispositivos',
   1329: 'No conectado',
   1330: 'No hay dispositivos compatibles',
+  1331: 'Dispositivo',
+  1332: 'Unidad óptica',
+  1333: 'No se detectaron dispositivos',
+  1334: 'Ningún servicio instalado puede usar este dispositivo',
 } satisfies i18n

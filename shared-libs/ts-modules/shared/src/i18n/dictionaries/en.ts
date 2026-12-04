@@ -1123,4 +1123,8 @@ export const ENGLISH: Record<string, number> = {
   'Devices': 1328,
   'Not connected': 1329,
   'No matching devices': 1330,
+  'Device': 1331,
+  'Optical drive': 1332,
+  'No devices detected': 1333,
+  'No installed services can use this device': 1334,
 }

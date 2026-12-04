@@ -1122,4 +1122,8 @@ export default {
   1328: 'Urządzenia',
   1329: 'Niepołączone',
   1330: 'Brak pasujących urządzeń',
+  1331: 'Urządzenie',
+  1332: 'Napęd optyczny',
+  1333: 'Nie wykryto urządzeń',
+  1334: 'Żaden zainstalowany serwis nie może używać tego urządzenia',
 } satisfies i18n

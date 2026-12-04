@@ -1122,4 +1122,8 @@ export default {
   1328: 'Appareils',
   1329: 'Non connecté',
   1330: 'Aucun appareil compatible',
+  1331: 'Appareil',
+  1332: 'Lecteur optique',
+  1333: 'Aucun appareil détecté',
+  1334: 'Aucun service installé ne peut utiliser cet appareil',
 } satisfies i18n

@@ -1122,4 +1122,8 @@ export default {
   1328: 'Geräte',
   1329: 'Nicht verbunden',
   1330: 'Keine passenden Geräte',
+  1331: 'Gerät',
+  1332: 'Optisches Laufwerk',
+  1333: 'Keine Geräte erkannt',
+  1334: 'Kein installierter Dienst kann dieses Gerät verwenden',
 } satisfies i18n
